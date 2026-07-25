@@ -1,0 +1,545 @@
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════
+   FYNSEC PREMIUM LANDING PAGE — Design System
+   Apple × Linear × Framer inspired • Cybersecurity SaaS
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Base Layer ── */
+@layer base {
+  .fynsec-landing {
+    --fynsec-bg: #F8F7F4;
+    --fynsec-bg-dark: #0a0a0b;
+    --fynsec-panel: #1d1d20;
+    --fynsec-ink: #111112;
+    --fynsec-ink-dark: #f5f5f3;
+    --fynsec-muted: #6b6966;
+    --fynsec-muted-dark: #8b8b8d;
+    --fynsec-neon: #D7FF45;
+    --fynsec-gold: #FFD84D;
+    --fynsec-blue: #4A90E2;
+    --fynsec-line: rgba(0,0,0,0.08);
+    --fynsec-glass: rgba(255,255,255,0.6);
+    --fynsec-glass-border: rgba(255,255,255,0.2);
+    --fynsec-card-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--fynsec-bg);
+    color: var(--fynsec-ink);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  .fynsec-landing.dark {
+    --fynsec-bg: #0a0a0b;
+    --fynsec-panel: #161618;
+    --fynsec-ink: #f5f5f3;
+    --fynsec-muted: #8b8b8d;
+    --fynsec-line: rgba(255,255,255,0.08);
+    --fynsec-glass: rgba(30,30,32,0.6);
+    --fynsec-glass-border: rgba(255,255,255,0.08);
+    --fynsec-card-shadow: 0 4px 24px rgba(0,0,0,0.3);
+    
+    background: var(--fynsec-bg);
+    color: var(--fynsec-ink);
+  }
+}
+
+/* ── Scroll Progress Bar ── */
+.fynsec-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--fynsec-neon), var(--fynsec-gold), var(--fynsec-blue));
+  transform-origin: left;
+  z-index: 9999;
+}
+
+/* ── Cursor Glow ── */
+.fynsec-cursor-glow {
+  position: fixed;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.07;
+  background: radial-gradient(circle, var(--fynsec-neon) 0%, transparent 70%);
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s ease;
+  will-change: transform;
+}
+
+.dark .fynsec-cursor-glow {
+  opacity: 0.12;
+}
+
+/* ── Gradient Blobs ── */
+.fynsec-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.15;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.fynsec-blob--neon {
+  background: var(--fynsec-neon);
+  width: 400px;
+  height: 400px;
+}
+
+.fynsec-blob--gold {
+  background: var(--fynsec-gold);
+  width: 350px;
+  height: 350px;
+}
+
+.fynsec-blob--blue {
+  background: var(--fynsec-blue);
+  width: 450px;
+  height: 450px;
+}
+
+/* ── Glass Card ── */
+@layer components {
+  .glass-card {
+    background: var(--fynsec-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--fynsec-glass-border);
+    border-radius: 20px;
+    box-shadow: var(--fynsec-card-shadow);
+  }
+  
+  .glass-card--subtle {
+    background: rgba(255,255,255,0.35);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  
+  .dark .glass-card {
+    background: rgba(30,30,32,0.5);
+    border-color: rgba(255,255,255,0.06);
+  }
+  
+  .dark .glass-card--subtle {
+    background: rgba(30,30,32,0.3);
+    border-color: rgba(255,255,255,0.04);
+  }
+}
+
+/* ── Magnetic Button ── */
+.fynsec-btn-magnetic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 32px;
+  border-radius: 999px;
+  font-family: 'Satoshi', 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  cursor: pointer;
+  border: none;
+  outline: none;
+  overflow: hidden;
+}
+
+.fynsec-btn-magnetic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.fynsec-btn-magnetic:active::after {
+  opacity: 0.15;
+  background: radial-gradient(circle at var(--ripple-x, 50%) var(--ripple-y, 50%), white 0%, transparent 70%);
+}
+
+/* Primary CTA — Neon Glow */
+.fynsec-btn-primary {
+  background: var(--fynsec-neon);
+  color: #111112;
+  box-shadow: 0 0 20px rgba(215, 255, 69, 0.25),
+              0 0 60px rgba(215, 255, 69, 0.08);
+}
+
+.fynsec-btn-primary:hover {
+  box-shadow: 0 0 30px rgba(215, 255, 69, 0.45),
+              0 0 80px rgba(215, 255, 69, 0.15);
+  transform: translateY(-2px);
+}
+
+/* Secondary CTA */
+.fynsec-btn-secondary {
+  background: transparent;
+  color: var(--fynsec-ink);
+  border: 1px solid var(--fynsec-line);
+}
+
+.dark .fynsec-btn-secondary {
+  color: var(--fynsec-ink);
+  border-color: rgba(255,255,255,0.15);
+}
+
+.fynsec-btn-secondary:hover {
+  background: rgba(0,0,0,0.04);
+  border-color: rgba(0,0,0,0.15);
+  transform: translateY(-1px);
+}
+
+.dark .fynsec-btn-secondary:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.2);
+}
+
+/* ── Floating Particles ── */
+.fynsec-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fynsec-particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--fynsec-neon);
+  opacity: 0;
+  animation: particle-float linear infinite;
+}
+
+@keyframes particle-float {
+  0% {
+    transform: translateY(100%) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% {
+    transform: translateY(-100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* ── Card Tilt Effect ── */
+.fynsec-tilt-card {
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  transition: transform 0.1s ease-out,
+              box-shadow 0.3s ease;
+}
+
+.fynsec-tilt-card:hover {
+  box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+}
+
+.dark .fynsec-tilt-card:hover {
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+/* ── Feature Card Glow Border ── */
+.fynsec-glow-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.fynsec-glow-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, transparent 40%, rgba(215,255,69,0.3) 50%, transparent 60%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.fynsec-glow-card:hover::before {
+  opacity: 1;
+}
+
+/* ── Section Divider ── */
+.fynsec-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--fynsec-line) 20%,
+    var(--fynsec-line) 80%,
+    transparent 100%
+  );
+  border: none;
+  margin: 0;
+}
+
+/* ── 3D Floating Illustration Elements ── */
+.fynsec-float-card {
+  background: var(--fynsec-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 16px;
+  padding: 16px 20px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+}
+
+.dark .fynsec-float-card {
+  background: rgba(35,35,38,0.7);
+  border-color: rgba(255,255,255,0.08);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+/* ── Cyber Eye / Lens ── */
+.fynsec-cyber-eye {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+
+.fynsec-cyber-eye__ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(74,144,226,0.3);
+  border-radius: 50%;
+}
+
+.fynsec-cyber-eye__ring:nth-child(2) {
+  inset: 20px;
+  border-color: rgba(215,255,69,0.4);
+  animation: spin 20s linear infinite reverse;
+}
+
+.fynsec-cyber-eye__ring:nth-child(3) {
+  inset: 40px;
+  border-color: rgba(255,216,77,0.3);
+  animation: spin 15s linear infinite;
+}
+
+.fynsec-cyber-eye__core {
+  position: absolute;
+  inset: 55px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--fynsec-neon) 0%, rgba(215,255,69,0.2) 50%, transparent 70%);
+  box-shadow: 0 0 40px rgba(215,255,69,0.3);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Noise Overlay ── */
+.fynsec-noise {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.65' numOctaves='4' stitchTiles='stitch' type='fractalNoise'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E");
+}
+
+/* ── Dark Mode Toggle ── */
+.fynsec-theme-toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--fynsec-line);
+  background: rgba(0,0,0,0.05);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.dark .fynsec-theme-toggle {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.15);
+}
+
+.fynsec-theme-toggle__thumb {
+  position: absolute;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--fynsec-ink);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              background 0.3s ease;
+  display: grid;
+  place-items: center;
+}
+
+.dark .fynsec-theme-toggle__thumb {
+  transform: translateX(19px);
+  background: var(--fynsec-neon);
+}
+
+.fynsec-theme-toggle__thumb svg {
+  width: 10px;
+  height: 10px;
+}
+
+/* ── Hero Security Visual ── */
+.fynsec-hero-visual {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+}
+
+/* ── Smooth Section Transitions ── */
+.fynsec-section {
+  position: relative;
+  padding: clamp(60px, 8vw, 120px) 0;
+}
+
+/* ── Partner Card ── */
+.fynsec-partner-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 80px;
+  border: 1px solid var(--fynsec-line);
+  border-radius: 14px;
+  padding: 0 24px;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: default;
+}
+
+.fynsec-partner-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 36px rgba(0,0,0,0.08);
+  border-color: rgba(0,0,0,0.12);
+}
+
+.dark .fynsec-partner-card {
+  border-color: rgba(255,255,255,0.1);
+}
+
+.dark .fynsec-partner-card:hover {
+  box-shadow: 0 12px 36px rgba(0,0,0,0.3);
+  border-color: rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.03);
+}
+
+/* ── Container ── */
+.fynsec-container {
+  width: 100%;
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(16px, 4vw, 64px);
+  padding-right: clamp(16px, 4vw, 64px);
+}
+
+/* ── Badge ── */
+.fynsec-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 6px 10px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.04);
+  border: 1px solid rgba(0,0,0,0.08);
+  color: var(--fynsec-muted);
+  font-family: 'Satoshi', 'Inter', sans-serif;
+}
+
+.dark .fynsec-badge {
+  background: rgba(255,255,255,0.03);
+  border-color: rgba(255,255,255,0.08);
+  color: #b0b0b2;
+}
+
+/* ── Panel (dark card) ── */
+.fynsec-panel {
+  background: #fafaf9;
+  border: 1px solid var(--fynsec-line);
+  border-radius: 24px;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fynsec-panel:hover {
+  border-color: rgba(0,0,0,0.12);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.06);
+  transform: translateY(-2px);
+}
+
+.dark .fynsec-panel {
+  background: #111113;
+  border-color: rgba(255,255,255,0.06);
+}
+
+.dark .fynsec-panel:hover {
+  border-color: rgba(255,255,255,0.12);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+}
+
+/* ── Hide Scrollbar ── */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Shadow utilities ── */
+.shadow-glass {
+  box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+}
+
+.dark .shadow-glass {
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .fynsec-cursor-glow {
+    display: none;
+  }
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  .fynsec-cursor-glow,
+  .fynsec-particles,
+  .fynsec-blob {
+    display: none !important;
+  }
+}
