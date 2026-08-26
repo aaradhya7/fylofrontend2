@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Shield, Menu, X, Sun, Moon } from 'lucide-react'
+import { Shield, Menu, X, Sun, Moon, LogOut, User } from 'lucide-react'
+import { getLenis } from '../../hooks/useLenis'
+import { useAuth } from '../../context/AuthContext'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -20,6 +22,14 @@ interface FynsecNavbarProps {
 export function FynsecNavbar({ isDark, onToggleTheme }: FynsecNavbarProps) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const navigate = useNavigate()
+  const { user, isAuthenticated, logout } = useAuth()
+
+  const handleLogout = async () => {
+    await logout()
+    navigate('/')
+    setMobileOpen(false)
+  }
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40)
@@ -29,15 +39,34 @@ export function FynsecNavbar({ isDark, onToggleTheme }: FynsecNavbarProps) {
 
   const location = useLocation()
 
-  const handleNavClick = (href: string) => {
+  const handleNavClick = (e: React.MouseEvent, href: string) => {
     setMobileOpen(false)
     if (href.includes('#')) {
-      const id = href.split('#')[1]
-      // Wait for navigation if needed, then scroll
-      setTimeout(() => {
-        const el = document.getElementById(id)
-        el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 100)
+      e.preventDefault()
+      const [path, hash] = href.split('#')
+      const targetPath = path || '/'
+
+      const scrollToElement = () => {
+        const el = document.getElementById(hash)
+        if (el) {
+          const lenis = getLenis()
+          if (lenis) {
+            lenis.scrollTo(el, { offset: 0, duration: 1.2 })
+          } else {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
+          return true
+        }
+        return false
+      }
+
+      if (location.pathname === targetPath) {
+        // Already on the right page, just scroll
+        scrollToElement()
+      } else {
+        // Navigate to the page first, then scroll after render
+        navigate(targetPath + '#' + hash)
+      }
     }
   }
 
@@ -84,7 +113,7 @@ export function FynsecNavbar({ isDark, onToggleTheme }: FynsecNavbarProps) {
               <Link
                 key={link.label}
                 to={link.href}
-                onClick={() => handleNavClick(link.href)}
+                onClick={(e) => handleNavClick(e, link.href)}
                 className={`
                   relative px-4 py-2 text-[13px] font-medium
                   transition-colors duration-300 group
@@ -114,18 +143,43 @@ export function FynsecNavbar({ isDark, onToggleTheme }: FynsecNavbarProps) {
               </span>
             </button>
 
-            {/* Login */}
-            <Link
-              to="/login"
-              className="hidden sm:block text-[13px] font-medium text-fynsec-muted dark:text-neutral-400 hover:text-fynsec-ink dark:hover:text-white px-3 py-2 transition-colors duration-300"
-            >
-              Login
-            </Link>
-
-            {/* Get Started */}
-            <MagneticButton href="/signup" onClick={() => handleNavClick('/signup')}>
-              Get Started
-            </MagneticButton>
+            {isAuthenticated && user ? (
+              /* ── Logged-in state ── */
+              <div className="hidden sm:flex items-center gap-2">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-fynsec-neon/10 border border-fynsec-neon/20">
+                  {user.avatar ? (
+                    <img src={user.avatar} alt={user.displayName} className="w-6 h-6 rounded-full object-cover" />
+                  ) : (
+                    <div className="w-6 h-6 rounded-full bg-fynsec-neon/20 flex items-center justify-center">
+                      <User className="w-3.5 h-3.5 text-fynsec-neon" />
+                    </div>
+                  )}
+                  <span className="text-[13px] font-medium text-fynsec-ink dark:text-white max-w-[100px] truncate">
+                    {user.displayName}
+                  </span>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-red-50 dark:hover:bg-red-500/10 text-fynsec-muted hover:text-red-500 transition-colors"
+                  aria-label="Log out"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              /* ── Logged-out state ── */
+              <>
+                <Link
+                  to="/login"
+                  className="hidden sm:block text-[13px] font-medium text-fynsec-muted dark:text-neutral-400 hover:text-fynsec-ink dark:hover:text-white px-3 py-2 transition-colors duration-300"
+                >
+                  Login
+                </Link>
+                <MagneticButton href="/signup" onClick={(e: React.MouseEvent) => handleNavClick(e, '/signup')}>
+                  Get Started
+                </MagneticButton>
+              </>
+            )}
 
             {/* Mobile Menu */}
             <button
@@ -169,7 +223,7 @@ export function FynsecNavbar({ isDark, onToggleTheme }: FynsecNavbarProps) {
                 >
                   <Link
                     to={link.href}
-                    onClick={() => handleNavClick(link.href)}
+                    onClick={(e) => handleNavClick(e, link.href)}
                     className="text-3xl font-satoshi font-bold tracking-tight text-fynsec-ink dark:text-white hover:text-fynsec-muted transition-colors block"
                   >
                     {link.label}
@@ -182,13 +236,37 @@ export function FynsecNavbar({ isDark, onToggleTheme }: FynsecNavbarProps) {
                 transition={{ delay: 0.35, duration: 0.5, ease }}
                 className="mt-4"
               >
-                <Link
-                  to="/signup"
-                  onClick={() => handleNavClick('/signup')}
-                  className="fynsec-btn-magnetic fynsec-btn-primary text-base px-10 py-4"
-                >
-                  Get Started
-                </Link>
+                {isAuthenticated && user ? (
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-fynsec-neon/10 border border-fynsec-neon/20">
+                      {user.avatar ? (
+                        <img src={user.avatar} alt={user.displayName} className="w-7 h-7 rounded-full object-cover" />
+                      ) : (
+                        <div className="w-7 h-7 rounded-full bg-fynsec-neon/20 flex items-center justify-center">
+                          <User className="w-4 h-4 text-fynsec-neon" />
+                        </div>
+                      )}
+                      <span className="text-base font-medium text-fynsec-ink dark:text-white">
+                        {user.displayName}
+                      </span>
+                    </div>
+                    <button
+                      onClick={handleLogout}
+                      className="flex items-center gap-2 text-red-500 hover:text-red-600 font-medium text-base transition-colors"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Log out
+                    </button>
+                  </div>
+                ) : (
+                  <Link
+                    to="/signup"
+                    onClick={(e) => handleNavClick(e, '/signup')}
+                    className="fynsec-btn-magnetic fynsec-btn-primary text-base px-10 py-4"
+                  >
+                    Get Started
+                  </Link>
+                )}
               </motion.div>
             </div>
           </motion.div>

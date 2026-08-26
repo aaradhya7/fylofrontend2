@@ -1,18 +1,25 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useLocation, useOutlet } from 'react-router-dom'
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 
-function AnimatedOutlet() {
-  const o = useOutlet()
-  const [outlet] = useState(o)
-  return <>{outlet}</>
-}
 import { FynsecNavbar } from './FynsecNavbar'
 import { FynsecFooter } from './FynsecFooter'
 import { useMousePosition } from '../../hooks/useMousePosition'
 import { useScrollProgress } from '../../hooks/useScrollProgress'
-import { useLenis } from '../../hooks/useLenis'
+import { useLenis, getLenis } from '../../hooks/useLenis'
 import '../../styles/fynsec-landing.css'
+
+/**
+ * Freezes the outlet content so AnimatePresence can animate the exit
+ * of the OLD page while the new page is waiting to enter.
+ * Without this, Outlet immediately renders the new route's content
+ * and the old page disappears instantly.
+ */
+function FrozenOutlet() {
+  const outlet = useOutlet()
+  const [frozenOutlet] = useState(outlet)
+  return <>{frozenOutlet}</>
+}
 
 export function FynsecLayout() {
   const [isDark, setIsDark] = useState(true)
@@ -38,10 +45,34 @@ export function FynsecLayout() {
     }
   }, [isDark])
 
-  /* Scroll to top on route change */
+  /* Handle scroll on route change — scroll to hash target or top */
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [location.pathname])
+    const hash = location.hash
+    if (hash) {
+      const scrollToHash = () => {
+        const id = hash.replace('#', '')
+        const el = document.getElementById(id)
+        if (el) {
+          const lenis = getLenis()
+          if (lenis) {
+            lenis.scrollTo(el, { offset: 0, duration: 1.2 })
+          } else {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
+          return true
+        }
+        return false
+      }
+      // Retry with increasing delays to allow page content to fully render
+      // (especially important when navigating from another page to /#pricing)
+      const timers = [100, 300, 500, 800, 1200].map(delay =>
+        setTimeout(scrollToHash, delay)
+      )
+      return () => timers.forEach(clearTimeout)
+    } else {
+      window.scrollTo(0, 0)
+    }
+  }, [location.pathname, location.hash])
 
   const toggleTheme = () => setIsDark((prev) => !prev)
 
@@ -92,7 +123,7 @@ export function FynsecLayout() {
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
-            <AnimatedOutlet />
+            <FrozenOutlet />
           </motion.div>
         </AnimatePresence>
 

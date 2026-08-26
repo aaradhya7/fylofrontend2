@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { useAuth } from '../../context/AuthContext'
 import { Link } from 'react-router-dom'
 import { motion, useInView } from 'framer-motion'
 import { AtSign, ArrowRight, Search, Send, Inbox, Bell, User, Clock } from 'lucide-react'
@@ -35,6 +36,7 @@ const users = [
 ]
 
 export function FynsecUsernameSharePage() {
+  const { isAuthenticated } = useAuth()
   return (
     <div className="pt-28 pb-8">
       <div className="fynsec-container">
@@ -51,20 +53,22 @@ export function FynsecUsernameSharePage() {
               Telegram-style file sharing. Search by @username, send files with a message, and let them accept or reject.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
-              <Link to="/signup" className="fynsec-btn-magnetic fynsec-btn-primary group">Create Account <ArrowRight className="w-4 h-4" /></Link>
+              {!isAuthenticated && <Link to="/signup" className="fynsec-btn-magnetic fynsec-btn-primary group">Create Account <ArrowRight className="w-4 h-4" /></Link>}
               <Link to="/features" className="fynsec-btn-magnetic fynsec-btn-secondary">All Features</Link>
             </div>
           </div>
         </Reveal>
 
-        {/* Login Required */}
-        <Reveal>
-          <div className="bg-white dark:bg-[#111113] border border-purple-400/20 dark:border-purple-400/15 rounded-2xl p-5 flex items-center justify-center gap-4 flex-wrap mb-16">
-            <div className="flex items-center gap-2 text-purple-400"><AtSign className="w-5 h-5" /><span className="font-bold text-[13px]">Login Required</span></div>
-            <span className="text-fynsec-muted dark:text-neutral-500 text-[13px]">Username Share requires an account.</span>
-            <Link to="/signup" className="fynsec-btn-magnetic fynsec-btn-primary text-[12px] px-4 py-2">Sign Up Free</Link>
-          </div>
-        </Reveal>
+        {/* Login Required - only show when not authenticated */}
+        {!isAuthenticated && (
+          <Reveal>
+            <div className="bg-white dark:bg-[#111113] border border-purple-400/20 dark:border-purple-400/15 rounded-2xl p-5 flex items-center justify-center gap-4 flex-wrap mb-16">
+              <div className="flex items-center gap-2 text-purple-400"><AtSign className="w-5 h-5" /><span className="font-bold text-[13px]">Login Required</span></div>
+              <span className="text-fynsec-muted dark:text-neutral-500 text-[13px]">Username Share requires an account.</span>
+              <Link to="/signup" className="fynsec-btn-magnetic fynsec-btn-primary text-[12px] px-4 py-2">Sign Up Free</Link>
+            </div>
+          </Reveal>
+        )}
 
         {/* Search Demo */}
         <section className="py-16 border-t border-fynsec-line dark:border-white/[0.04]">

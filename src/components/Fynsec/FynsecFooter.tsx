@@ -10,10 +10,10 @@ const footerLinks = [
   {
     title: 'Product',
     links: [
-      { name: 'Direct Share', href: '/features/direct-share' },
-      { name: 'Nearby Share', href: '/features/nearby-share' },
-      { name: 'Username Share', href: '/features/username-share' },
-      { name: 'Link Share', href: '/features/link-share' },
+      { name: 'Direct Share', href: '/?mode=direct#fynsec-app' },
+      { name: 'Nearby Share', href: '/?mode=nearby#fynsec-app' },
+      { name: 'Username Share', href: '/?mode=username#fynsec-app' },
+      { name: 'Link Share', href: '/?mode=link#fynsec-app' },
     ],
   },
   {

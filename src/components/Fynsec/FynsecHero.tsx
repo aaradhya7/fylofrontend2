@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { ArrowRight, Shield, Lock, Eye, Fingerprint, Wifi, ShieldCheck } from 'lucide-react'
 import { useMousePosition } from '../../hooks/useMousePosition'
+import { getLenis } from '../../hooks/useLenis'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -80,12 +81,38 @@ export function FynsecHero() {
             <a
               href="#fynsec-app"
               className="fynsec-btn-magnetic fynsec-btn-primary group"
-              onClick={(e) => { e.preventDefault(); document.querySelector('#fynsec-app')?.scrollIntoView({ behavior: 'smooth' }) }}
+              onClick={(e) => {
+                e.preventDefault()
+                const el = document.querySelector('#fynsec-app')
+                if (el) {
+                  const lenis = getLenis()
+                  if (lenis) {
+                    lenis.scrollTo(el as HTMLElement, { offset: 0, duration: 1.2 })
+                  } else {
+                    el.scrollIntoView({ behavior: 'smooth' })
+                  }
+                }
+              }}
             >
               Start Sharing — Free
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
             </a>
-            <a href="#pricing" className="fynsec-btn-magnetic fynsec-btn-secondary group">
+            <a
+              href="#pricing"
+              className="fynsec-btn-magnetic fynsec-btn-secondary group"
+              onClick={(e) => {
+                e.preventDefault()
+                const el = document.querySelector('#pricing')
+                if (el) {
+                  const lenis = getLenis()
+                  if (lenis) {
+                    lenis.scrollTo(el as HTMLElement, { offset: 0, duration: 1.2 })
+                  } else {
+                    el.scrollIntoView({ behavior: 'smooth' })
+                  }
+                }
+              }}
+            >
               Explore Plans
             </a>
           </motion.div>

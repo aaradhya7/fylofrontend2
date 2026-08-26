@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useInView } from 'framer-motion'
-import { Zap, Wifi, AtSign, Link2, ArrowRight, Check, X, Shield, Cpu, Server, RefreshCw, PauseCircle, Upload } from 'lucide-react'
+import { motion, useInView, AnimatePresence } from 'framer-motion'
+import { Zap, Wifi, AtSign, Link2, ArrowRight, Check, X, Shield, Cpu, Server, RefreshCw, PauseCircle, Upload, ChevronDown, ExternalLink, Info } from 'lucide-react'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -22,7 +22,14 @@ const modes = [
     highlights: ['No account needed', 'Share Code & QR', 'Live P2P streaming', 'Cross-network'],
     tag: 'Free', tagColor: 'bg-fynsec-neon/10 text-fynsec-neon',
     iconColor: 'text-blue-400', iconBg: 'bg-blue-500/10',
-    to: '/features/direct-share',
+    to: '/?mode=direct#fynsec-app',
+    howTo: [
+      'Open Fylo and go to Direct Share tab',
+      'Select the files you want to share',
+      'A 6-character code & QR code will be generated',
+      'Share the code with the receiver',
+      'Receiver enters the code — transfer starts instantly via P2P',
+    ],
   },
   {
     icon: Wifi, title: 'Nearby Share', subtitle: 'Device Ecosystem — Pair Once, Share Forever',
@@ -30,7 +37,14 @@ const modes = [
     highlights: ['Auto-discovery', 'Trusted devices', 'Phone ↔ Laptop', 'Ecosystem sync'],
     tag: 'Free', tagColor: 'bg-fynsec-neon/10 text-fynsec-neon',
     iconColor: 'text-fynsec-neon', iconBg: 'bg-fynsec-neon/10',
-    to: '/features/nearby-share',
+    to: '/?mode=nearby#fynsec-app',
+    howTo: [
+      'Open Fylo on both devices (same Wi-Fi network)',
+      'Go to Nearby Share tab — devices auto-discover each other',
+      'Tap on the device you want to share with',
+      'Trust the device once for future instant transfers',
+      'Select files and drop — transfer happens over local network, no internet needed',
+    ],
   },
   {
     icon: AtSign, title: 'Username Share', subtitle: 'Telegram-Style @username Sharing',
@@ -38,7 +52,14 @@ const modes = [
     highlights: ['@username search', 'Accept/Reject', 'Transfer requests', 'Online presence'],
     tag: 'Login Required', tagColor: 'bg-purple-500/10 text-purple-400',
     iconColor: 'text-purple-400', iconBg: 'bg-purple-500/10',
-    to: '/features/username-share',
+    to: '/?mode=username#fynsec-app',
+    howTo: [
+      'Create an account & set your @username',
+      'Go to Username Share tab and search for the receiver by @username',
+      'Select files and attach an optional message',
+      'The receiver gets a real-time notification',
+      'They can Accept or Reject — once accepted, secure transfer begins',
+    ],
   },
   {
     icon: Link2, title: 'Link Share', subtitle: 'Cloud Storage — Persistent Links',
@@ -46,7 +67,14 @@ const modes = [
     highlights: ['Persistent links', 'Custom expiry', 'Password protection', 'Analytics'],
     tag: 'Login Required', tagColor: 'bg-emerald-500/10 text-emerald-400',
     iconColor: 'text-emerald-400', iconBg: 'bg-emerald-500/10',
-    to: '/features/link-share',
+    to: '/?mode=link#fynsec-app',
+    howTo: [
+      'Create an account and go to Link Share tab',
+      'Upload files to Fylo cloud storage',
+      'Configure link settings — expiry, password, download limits',
+      'A shareable link (fylo.app/s/xxx) is generated',
+      'Share the link anywhere — files stay available even when you\'re offline',
+    ],
   },
 ]
 
@@ -99,6 +127,98 @@ const comparison = [
   { label: 'Transfer Type', direct: 'Live P2P', nearby: 'Local Net', username: 'Server Relay', link: 'Cloud Upload' },
 ]
 
+function ModeCards() {
+  const [expandedCard, setExpandedCard] = useState<string | null>(null)
+
+  const toggleCard = (title: string, e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setExpandedCard(prev => prev === title ? null : title)
+  }
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-20">
+      {modes.map((mode, i) => {
+        const Icon = mode.icon
+        const isExpanded = expandedCard === mode.title
+        return (
+          <Reveal key={mode.title} delay={i * 0.08}>
+            <div className="bg-white dark:bg-[#111113] border border-fynsec-line dark:border-white/[0.08] rounded-2xl p-7 hover:border-fynsec-neon/40 transition-all duration-300 group">
+              <div className="flex items-center justify-between mb-4">
+                <div className={`w-12 h-12 rounded-xl ${mode.iconBg} flex items-center justify-center`}>
+                  <Icon className={`w-6 h-6 ${mode.iconColor}`} />
+                </div>
+                <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase ${mode.tagColor}`}>{mode.tag}</span>
+              </div>
+              <h3 className="font-satoshi text-xl font-bold text-fynsec-ink dark:text-white mb-1">{mode.title}</h3>
+              <p className="text-[12px] text-fynsec-muted dark:text-neutral-500 mb-3">{mode.subtitle}</p>
+              <p className="text-[14px] text-fynsec-muted dark:text-neutral-400 mb-4 leading-relaxed">{mode.desc}</p>
+              <div className="flex flex-wrap gap-2 mb-5">
+                {mode.highlights.map(h => (
+                  <span key={h} className="flex items-center gap-1.5 text-[11px] text-fynsec-muted dark:text-neutral-500 bg-neutral-50 dark:bg-white/[0.03] border border-fynsec-line dark:border-white/[0.06] rounded-full px-2.5 py-1">
+                    <Check className="w-3 h-3 text-fynsec-neon" />{h}
+                  </span>
+                ))}
+              </div>
+
+              {/* Expandable How-To Section */}
+              <AnimatePresence>
+                {isExpanded && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <div className="bg-neutral-50 dark:bg-white/[0.02] border border-fynsec-line dark:border-white/[0.06] rounded-xl p-5 mb-5">
+                      <div className="flex items-center gap-2 mb-4">
+                        <Info className="w-4 h-4 text-fynsec-neon" />
+                        <span className="text-[13px] font-bold text-fynsec-ink dark:text-white">How to use {mode.title}</span>
+                      </div>
+                      <ol className="space-y-3">
+                        {mode.howTo.map((step, si) => (
+                          <li key={si} className="flex items-start gap-3">
+                            <span className="w-6 h-6 rounded-full bg-fynsec-neon/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                              <span className="text-[11px] font-bold text-fynsec-neon">{si + 1}</span>
+                            </span>
+                            <span className="text-[13px] text-fynsec-muted dark:text-neutral-400 leading-relaxed">{step}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-3 flex-wrap">
+                <button
+                  onClick={(e) => toggleCard(mode.title, e)}
+                  className={`flex items-center gap-1.5 text-[13px] font-bold transition-all cursor-pointer ${
+                    isExpanded ? 'text-fynsec-ink dark:text-white' : 'text-fynsec-neon hover:gap-2.5'
+                  }`}
+                >
+                  {isExpanded ? 'Hide' : 'Learn more'}
+                  <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
+                </button>
+
+                <Link
+                  to={mode.to}
+                  className="ml-auto flex items-center gap-2 px-4 py-2 bg-fynsec-neon text-[#0a0a0b] text-[12px] font-bold rounded-lg hover:opacity-90 transition-opacity"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Use Feature
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+        )
+      })}
+    </div>
+  )
+}
+
 export function FynsecFeaturesPage() {
   const [activeMode, setActiveMode] = useState(0)
 
@@ -122,36 +242,7 @@ export function FynsecFeaturesPage() {
         </Reveal>
 
         {/* Mode Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-20">
-          {modes.map((mode, i) => {
-            const Icon = mode.icon
-            return (
-              <Reveal key={mode.title} delay={i * 0.08}>
-                <Link to={mode.to} className="block bg-white dark:bg-[#111113] border border-fynsec-line dark:border-white/[0.08] rounded-2xl p-7 hover:border-fynsec-neon/40 transition-all duration-300 hover:-translate-y-1 group">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className={`w-12 h-12 rounded-xl ${mode.iconBg} flex items-center justify-center`}>
-                      <Icon className={`w-6 h-6 ${mode.iconColor}`} />
-                    </div>
-                    <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase ${mode.tagColor}`}>{mode.tag}</span>
-                  </div>
-                  <h3 className="font-satoshi text-xl font-bold text-fynsec-ink dark:text-white mb-1">{mode.title}</h3>
-                  <p className="text-[12px] text-fynsec-muted dark:text-neutral-500 mb-3">{mode.subtitle}</p>
-                  <p className="text-[14px] text-fynsec-muted dark:text-neutral-400 mb-4 leading-relaxed">{mode.desc}</p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {mode.highlights.map(h => (
-                      <span key={h} className="flex items-center gap-1.5 text-[11px] text-fynsec-muted dark:text-neutral-500 bg-neutral-50 dark:bg-white/[0.03] border border-fynsec-line dark:border-white/[0.06] rounded-full px-2.5 py-1">
-                        <Check className="w-3 h-3 text-fynsec-neon" />{h}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[13px] font-bold text-fynsec-neon group-hover:gap-3 transition-all">
-                    Learn more <ArrowRight className="w-4 h-4" />
-                  </div>
-                </Link>
-              </Reveal>
-            )
-          })}
-        </div>
+        <ModeCards />
 
         {/* How It Works */}
         <section className="fynsec-section py-20 relative z-10 border-t border-fynsec-line dark:border-white/[0.04]">
